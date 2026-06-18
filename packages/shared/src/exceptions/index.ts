@@ -21,6 +21,7 @@
  * @license GPL-3.0-or-later
  */
 
-export { ErrorContext } from './ErrorContext.js';
+export { NFeError } from './ErrorContext.js';
+export type { ErrorContext } from './ErrorContext.js';
 export { JsonArrayTransport } from './JsonArrayTransporter.js';
-export { logger } from './logger.js';
+export { logger, sanitizeLogMeta } from './logger.js';

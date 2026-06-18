@@ -36,7 +36,7 @@ class NFCEAutorizacaoService extends BaseNFE implements NFCEAutorizacaoServiceIm
         return this.gerarXmlNFCEAutorizacao(data);
     }
 
-    protected salvaArquivos(xmlConsulta: string, responseInJson: GenericObject, xmlRetorno: AxiosResponse<any, any>, options?: Record<string, any>): GenericObject {
+    protected salvaArquivos(_xmlConsulta: string, responseInJson: GenericObject, _xmlRetorno: AxiosResponse<any, any>, options?: Record<string, any>): GenericObject {
 
         // Recupera configuração do ambiente para verificar se os arquivos gerados serão gravados em disco
         const config = this.environment.getConfig();
@@ -65,7 +65,6 @@ class NFCEAutorizacaoService extends BaseNFE implements NFCEAutorizacaoServiceIm
             });
         };
 
-        let chNFe = ''
         let xmlAutorizacaoInJson: GenericObject = {} as GenericObject;
         let xMotivoPorXml: GenericObject[] = [];
         let xmlsInJson: GenericObject[] = [];
@@ -106,7 +105,7 @@ class NFCEAutorizacaoService extends BaseNFE implements NFCEAutorizacaoServiceIm
         }
     }
 
-    private async trataRetorno(xmlRetorno: string, indSinc: number, responseInJson: GenericObject) {
+    private async trataRetorno(xmlRetorno: string, indSinc: number, _responseInJson: GenericObject) {
         try {
             /**
              * Captura o valor nRec e protNFe
@@ -496,7 +495,6 @@ class NFCEAutorizacaoService extends BaseNFE implements NFCEAutorizacaoServiceIm
     }> {
         let xmlConsulta: string = '';
         let xmlConsultaSoap: string = '';
-        let webServiceUrlTmp: string = '';
         let responseInJson: GenericObject | undefined = undefined;
         let xmlRetorno: AxiosResponse<any, any> = {} as AxiosResponse<any, any>;
         const ContentType = this.setContentType();
@@ -535,7 +533,7 @@ class NFCEAutorizacaoService extends BaseNFE implements NFCEAutorizacaoServiceIm
 
                 // Salva os arquivos XML localmente
                 const config = this.environment.getConfig();
-                xmlsGerados.forEach(({ xmlAssinado, NFe }, index) => {
+                xmlsGerados.forEach(({ xmlAssinado }) => {
                     const chaveNFe = this.chaveNfe;
                     
                     if (config.dfe.armazenarXMLAutorizacao) {
@@ -567,7 +565,7 @@ class NFCEAutorizacaoService extends BaseNFE implements NFCEAutorizacaoServiceIm
                         xMotivo: mensagemContingencia + '. Transmita para autorização quando o problema técnico for resolvido (prazo: até o final do primeiro dia útil subsequente).',
                         cStat: '000', // Código customizado para contingência
                     }],
-                    xmls: xmlsGerados.map(({ NFe, xmlAssinado }) => ({
+                    xmls: xmlsGerados.map(({ NFe }) => ({
                         NFe,
                         protNFe: {
                             $: {
@@ -596,8 +594,6 @@ class NFCEAutorizacaoService extends BaseNFE implements NFCEAutorizacaoServiceIm
             const { xmlFormated, agent, webServiceUrl, action } = await this.gerarConsulta.gerarConsulta(xmlConsulta, this.metodo, false, '', 'NFCe');
 
             xmlConsultaSoap = xmlFormated;
-            webServiceUrlTmp = webServiceUrl;
-
             // Efetua requisição para o webservice NFCEAutorizacao
             const xmlRetorno = await this.callWebService(xmlFormated, webServiceUrl, ContentType, action, agent);
 

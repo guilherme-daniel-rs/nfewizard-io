@@ -16,7 +16,6 @@
  */
 
 import winston from 'winston';
-import path from 'path';
 import fs from 'fs';
 import { JsonArrayTransport } from './JsonArrayTransporter.js';
 
@@ -24,6 +23,71 @@ export interface LoggerConfig {
     exibirLogNoConsole: boolean;
     armazenarLogs: boolean;
     pathLogs?: string;
+}
+
+const REDACTED = '[REDACTED]';
+
+const SENSITIVE_KEYS = new Set([
+    'authorization',
+    'certificate',
+    'certificado',
+    'certificatesecretref',
+    'certificatepasswordsecretref',
+    'csc',
+    'cscsecretref',
+    'csrt',
+    'csrtsecretref',
+    'fiscal_admin_api_key',
+    'fiscal_restaurant_api_key',
+    'idcsc',
+    'keyhash',
+    'pathcertificado',
+    'senhacertificado',
+    'token',
+    'tokencsc',
+    'x-fiscal-api-key',
+]);
+
+function normalizeKey(key: string): string {
+    return key.replace(/[_-]/g, '').toLowerCase();
+}
+
+function isSensitiveKey(key: string): boolean {
+    const lowerKey = key.toLowerCase();
+    return SENSITIVE_KEYS.has(lowerKey) || SENSITIVE_KEYS.has(normalizeKey(key));
+}
+
+export function sanitizeLogMeta<T>(value: T): T {
+    if (value === null || value === undefined) {
+        return value;
+    }
+
+    if (Array.isArray(value)) {
+        return value.map((item) => sanitizeLogMeta(item)) as T;
+    }
+
+    if (Buffer.isBuffer(value)) {
+        return REDACTED as T;
+    }
+
+    if (typeof value !== 'object') {
+        return value;
+    }
+
+    if (value instanceof Error) {
+        return {
+            name: value.name,
+            message: value.message,
+            stack: value.stack,
+        } as T;
+    }
+
+    const sanitized: Record<string, unknown> = {};
+    for (const [key, entryValue] of Object.entries(value as Record<string, unknown>)) {
+        sanitized[key] = isSensitiveKey(key) ? REDACTED : sanitizeLogMeta(entryValue);
+    }
+
+    return sanitized as T;
 }
 
 class AppLogger {
@@ -174,25 +238,21 @@ class AppLogger {
 
     public info(message: string, meta?: any): void {
         if (this.isInitialized) {
-            this.logger.info(message, meta);
+            this.logger.info(message, sanitizeLogMeta(meta));
         }
     }
 
     public warn(message: string, meta?: any): void {
         if (this.isInitialized) {
-            this.logger.warn(message, meta);
+            this.logger.warn(message, sanitizeLogMeta(meta));
         }
     }
 
     public error(message: string, error?: Error | any, meta?: any): void {
         if (this.isInitialized) {
-            const logData = { ...meta };
+            const logData = { ...sanitizeLogMeta(meta) };
             if (error) {
-                logData.error = error instanceof Error ? {
-                    message: error.message,
-                    stack: error.stack,
-                    name: error.name
-                } : error;
+                logData.error = sanitizeLogMeta(error);
             }
             this.logger.error(message, logData);
         }
@@ -200,13 +260,13 @@ class AppLogger {
 
     public debug(message: string, meta?: any): void {
         if (this.isInitialized) {
-            this.logger.debug(message, meta);
+            this.logger.debug(message, sanitizeLogMeta(meta));
         }
     }
 
     public http(message: string, meta?: any): void {
         if (this.isInitialized) {
-            this.logger.http(message, meta);
+            this.logger.http(message, sanitizeLogMeta(meta));
         }
     }
 }

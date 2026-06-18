@@ -27,11 +27,19 @@ export { NFCECancelamento } from './operations/NFCERecepcaoEvento/NFCECancelamen
 // NFCe Services
 export { NFCEAutorizacaoService } from './services/NFCEAutorizacao/NFCEAutorizacaoService.js';
 export { NFCERetornoAutorizacaoService } from './services/NFCERetornoAutorizacao/NFCERetornoAutorizacaoService.js';
+export { NFCEConsultaProtocoloService } from './services/NFCEConsultaProtocolo/NFCEConsultaProtocoloService.js';
 export { NFCECancelamentoService } from './services/NFCERecepcaoEvento/NFCECancelamentoService.js';
 export { NFCERecepcaoEventoService } from './services/NFCERecepcaoEvento/NFCERecepcaoEventoService.js';
 
 // NFCe Utilities
 export { generateQRCodeURLOnline, generateQRCodeURLOffline } from './services/NFCEAutorizacao/util/NFCEQRCode.js';
+export {
+    normalizeNFCEResult,
+    normalizeNFCETechnicalError,
+    type NFCENormalizedResult,
+    type NFCENormalizedStatus,
+    type NFCEFiscalStatus,
+} from './NFCEResultNormalizer.js';
 
 // Schema validation (re-export from @nfewizard/shared)
 export { NFE_SchemaValidate } from '@nfewizard/shared';
